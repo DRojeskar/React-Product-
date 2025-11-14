@@ -1,16 +1,14 @@
+// src/controllers/productController.js
 const Product = require("../models/Product");
-
 
 exports.createProduct = async (req, res) => {
   try {
     const { name, category, price, description } = req.body;
-
-
+    console.log(req.body,"kkkk")
     const image = req.file ? `/uploads/${req.file.filename}` : undefined;
-
-
+    console.log(image)
     const product = await Product.create({ name, category, price, description, image });
-    res.status(201).json(product);
+    return res.status(201).json(product);
   } catch (e) {
     res.status(500).json({ message: e.message });
   }
@@ -19,15 +17,10 @@ exports.createProduct = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     const { productId } = req.params;
-
-
     const update = { ...req.body };
     if (req.file) update.image = `/uploads/${req.file.filename}`;
-
-
     const product = await Product.findByIdAndUpdate(productId, update, { new: true });
     if (!product) return res.status(404).json({ message: "Product not found" });
-
     res.json(product);
   } catch (e) {
     res.status(500).json({ message: e.message });
@@ -45,7 +38,7 @@ exports.deleteProduct = async (req, res) => {
   }
 };
 
-
+// Listing with filters, search, pagination
 exports.getProducts = async (req, res) => {
   try {
     const { category, minPrice, maxPrice, search, page = 1, limit = 10 } = req.query;
